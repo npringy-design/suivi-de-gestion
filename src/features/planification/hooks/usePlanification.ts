@@ -242,7 +242,8 @@ export function usePlanification() {
   }, []);
 
   const setAnnualLimonadeTm = useCallback((value: number | null) => {
-    setSettings(current => ({ ...current, targetAnnualLimonadeTm: value }));
+    // Nouveau TM annuel : repart de zéro sur les mois, qui restent ensuite modifiables un par un.
+    setSettings(current => ({ ...current, targetAnnualLimonadeTm: value, targetMonthlyLimonadeTm: {} }));
   }, []);
 
   const setMonthGrowth = useCallback((key: 'cvGrowthByMonth' | 'tmIncreaseEurByMonth', month: number, value: number | null) => {

@@ -174,7 +174,7 @@ export default function PlanMonthTable({
               <td className={td}>
                 <PlanNumberInput
                   ariaLabel="TM limonade de l'année"
-                  value={limonade.annualTmTarget ?? (limoTotal.cv > 0 ? Math.round((limoTotal.planned / limoTotal.cv) * 100) / 100 : null)}
+                  value={limoTotal.cv > 0 ? Math.round((limoTotal.planned / limoTotal.cv) * 100) / 100 : null}
                   step={0.1}
                   allowEmpty
                   highlight={typeof limonade.annualTmTarget === 'number'}
