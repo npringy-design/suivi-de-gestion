@@ -20,7 +20,7 @@ import type {
 import { toIsoDate } from '../analyse/ecartsAnalysis';
 
 import {
-  applyMonthTarget, enforceLimonadeTmFloors, enforceTmFloors, limonadeTmFloors, monthlyWeights, normalizedDayWeights, planMonthlyLimonade, proposeAnnualCA, proposeAnnualLimonade,
+  applyLimonadeTmTargets, applyMonthTarget, enforceLimonadeTmFloors, enforceTmFloors, limonadeTmFloors, monthlyWeights, normalizedDayWeights, planMonthlyLimonade, proposeAnnualCA, proposeAnnualLimonade,
   tmFloors,
   type TmFloors,
 } from './planningTargets';
@@ -55,6 +55,7 @@ export const DEFAULT_PLAN_SETTINGS = (targetYear: number): PlanSettings => ({
   targetMonthlyVAE: {},
   targetAnnualLimonade: null,
   targetMonthlyLimonade: {},
+  targetMonthlyLimonadeTm: {},
 });
 
 // Statut scolaire seul (sans tenir compte des jours fériés).
@@ -498,6 +499,7 @@ export function planLimonadeDays(
   calendar: SchoolHolidayCalendar,
   targetYear: number,
   monthlyLimo: Record<number, number>,
+  monthlyTm: Record<number, number | null> = {},
 ): Record<string, PlanLimonadeDay> {
   const result: Record<string, PlanLimonadeDay> = {};
   const limoGroups = buildLimonadeGroups(samples, calendar);
@@ -548,7 +550,8 @@ export function planLimonadeDays(
     });
   }
   // Plancher de TM de N-1 (mensuel puis annuel), comme le restaurant : couverts réduits, CA conservé.
-  return enforceLimonadeTmFloors(result, limonadeTmFloors(samples, targetYear - 1));
+  // Un TM limonade saisi pour un mois prime ensuite sur ce plancher.
+  return applyLimonadeTmTargets(enforceLimonadeTmFloors(result, limonadeTmFloors(samples, targetYear - 1)), monthlyTm);
 }
 
 // Ajoute la prévision limonade à chaque jour du plan (sites avec limonade uniquement).

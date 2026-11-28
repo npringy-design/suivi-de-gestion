@@ -21,6 +21,8 @@ type PlanMonthTableProps = {
     targets: Record<number, number | null>;
     summary: Record<number, { cv: number; ca: number }>;
     onMonthLimonade: (month: number, value: number | null) => void;
+    tmTargets: Record<number, number | null>;
+    onMonthLimonadeTm: (month: number, value: number | null) => void;
   };
   onOpenMonth: (month: number) => void;
 };
@@ -36,7 +38,7 @@ const tmWithVae = (ca: number, vae: number, cv: number): string => (cv > 0 ? for
 export default function PlanMonthTable({
   summaries, existingByMonth, monthTargets, baseCaByMonth, onMonthTarget, vaeByMonth, vaeTargets, onMonthVae, limonade, onOpenMonth,
 }: PlanMonthTableProps) {
-  // 4 colonnes en plus avec limonade : CA limonade (modifiable), Cvts limo, TM limo, CA total prévu.
+  // 4 colonnes en plus avec limonade : CA limonade (modifiable), Cvts limo, TM limo (modifiable), CA total prévu.
   const extra = limonade ? 4 : 0;
   const limoTotal = summaries.reduce((acc, s) => ({
     cv: acc.cv + (limonade?.summary[s.month]?.cv ?? 0),
@@ -68,7 +70,7 @@ export default function PlanMonthTable({
               <>
                 <th className={th}>CA limonade (modifiable)</th>
                 <th className={th}>Cvts limo</th>
-                <th className={th}>TM limo</th>
+                <th className={th}>TM limo (modifiable)</th>
                 <th className={th}>CA total prévu</th>
               </>
             )}
@@ -122,7 +124,16 @@ export default function PlanMonthTable({
                       />
                     </td>
                     <td className={td}>{limonade.summary[s.month]?.cv ?? 0}</td>
-                    <td className={td}>{(limonade.summary[s.month]?.cv ?? 0) > 0 ? formatEuroSymbol((limonade.summary[s.month]?.ca ?? 0) / limonade.summary[s.month].cv) : '—'}</td>
+                    <td className={td} onClick={event => event.stopPropagation()}>
+                      <PlanNumberInput
+                        ariaLabel={`TM limonade ${MONTH_NAMES[s.month]}`}
+                        value={limonade.tmTargets[s.month] ?? ((limonade.summary[s.month]?.cv ?? 0) > 0 ? Math.round(((limonade.summary[s.month]?.ca ?? 0) / limonade.summary[s.month].cv) * 100) / 100 : null)}
+                        step={0.1}
+                        allowEmpty
+                        highlight={typeof limonade.tmTargets[s.month] === 'number'}
+                        onCommit={value => limonade.onMonthLimonadeTm(s.month, value === null || value <= 0 ? null : value)}
+                      />
+                    </td>
                     <td className={`${td} font-black text-white`}>{formatEuroSymbol(s.caMidi + s.caSoir + vae + (limonade.summary[s.month]?.ca ?? 0))}</td>
                   </>
                 )}

@@ -292,3 +292,20 @@ export function enforceLimonadeTmFloors(
     : byMonth.flat();
   return Object.fromEntries(raised.map(({ date, ...day }) => [date, day]));
 }
+
+// TM limonade saisi par mois : les TM des jours du mois sont mis à l'échelle, le CA limonade est conservé.
+export function applyLimonadeTmTargets(
+  daysByDate: Record<string, PlanLimonadeDay>,
+  tmByMonth: Record<number, number | null>,
+): Record<string, PlanLimonadeDay> {
+  const entries: LimonadeDayEntry[] = Object.entries(daysByDate)
+    .map(([date, day]) => ({ date, ...day }))
+    .sort((a, b) => (a.date < b.date ? -1 : 1));
+  const adjusted = Array.from({ length: 12 }, (_, month) => {
+    const days = entries.filter(day => Number(day.date.slice(5, 7)) - 1 === month);
+    const target = tmByMonth[month];
+    const tm = limonadeTmOf(days);
+    return typeof target === 'number' && target > 0 && tm > 0 ? raiseLimonadeTm(days, target / tm) : days;
+  }).flat();
+  return Object.fromEntries(adjusted.map(({ date, ...day }) => [date, day]));
+}

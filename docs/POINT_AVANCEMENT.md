@@ -5,6 +5,10 @@ Les détails fonctionnels sont dans les fichiers `docs/` dédiés.
 
 ---
 
+## 28/11/2026 (Planification : TM limonade modifiable)
+
+- Planification budgétaire (Au Bureau) : TM limonade modifiable par mois dans le tableau mensuel (`targetMonthlyLimonadeTm`, sauvegardé dans le brouillon) ; le CA limonade du mois est conservé, les couverts limonade sont recalculés (`applyLimonadeTmTargets`, appliqué après le plancher de TM N-1, la saisie prime). Champ vidé = TM calculé. tsc OK, build OK.
+
 ## 18/11/2026 (Imports Excel : année lue dans le fichier, quelle que soit l'année affichée)
 
 - Imports Excel budget/réalisé et V25 : l'année est lue dans les onglets mensuels du classeur (`detectWorkbookYear`, excelSheetFilter.ts : « JANV 26 » → 2026, année la plus fréquente ; repli sur l'année affichée), l'année cible est chargée depuis le cloud si besoin, puis toutes les écritures visent cette année : jours, démarques, contrats, schéma du personnel (`updatePersonnelSchema(month, schema, year)`), EDG budget et réalisé (`importEdgBudget` / `importEdgRealise(values, year)`), `importBudgetPlan`, mois marqués chargés. Le message d'état indique l'année du fichier. Reset des contrats sur toutes les lignes du mois (efface aussi les contrats écrits par erreur sur des lignes de total). Fix `findBudgetSheetName` : découpage du nom d'onglet sur les espaces (`/\s+/` au lieu de `/s+/`). tsc OK, build OK.

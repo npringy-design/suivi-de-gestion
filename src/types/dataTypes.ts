@@ -573,6 +573,7 @@ export type PlanSettings = {
   // Limonade (sites Au Bureau) : CA à part, réparti en couverts × TM limonade, hors du plan restaurant.
   targetAnnualLimonade: number | null; // null = CA limonade mensuel historique moyen
   targetMonthlyLimonade: Record<number, number | null>;
+  targetMonthlyLimonadeTm: Record<number, number | null>; // TM limonade imposé par mois ; le CA limonade est conservé
 };
 
 // Brouillon de planification sauvegardé par site et par année cible.
