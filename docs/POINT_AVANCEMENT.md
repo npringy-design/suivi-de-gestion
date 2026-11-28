@@ -8,6 +8,7 @@ Les détails fonctionnels sont dans les fichiers `docs/` dédiés.
 ## 28/11/2026 (Planification : TM limonade modifiable)
 
 - Planification budgétaire (Au Bureau) : TM limonade modifiable par mois dans le tableau mensuel (`targetMonthlyLimonadeTm`, sauvegardé dans le brouillon) ; le CA limonade du mois est conservé, les couverts limonade sont recalculés (`applyLimonadeTmTargets`, appliqué après le plancher de TM N-1, la saisie prime). Champ vidé = TM calculé. tsc OK, build OK.
+- Planification budgétaire (Au Bureau) : TM limonade de l'année modifiable (ligne Limonade du pied de tableau, `targetAnnualLimonadeTm`) ; atteint en ajustant les mois sans TM saisi, CA limonade conservé. tsc OK, build OK.
 
 ## 18/11/2026 (Imports Excel : année lue dans le fichier, quelle que soit l'année affichée)
 

@@ -118,7 +118,7 @@ export default function Planification({ onBack }: PlanificationProps) {
         </div>
 
         {view === 'mois' ? (
-          <PlanMonthTable summaries={planning.monthSummaries} existingByMonth={planning.existingByMonth} monthTargets={settings.targetMonthlyCA} baseCaByMonth={planning.baseCaByMonth} onMonthTarget={planning.setMonthTarget} vaeByMonth={planning.vaeByMonth} vaeTargets={settings.targetMonthlyVAE} onMonthVae={planning.setMonthVae} limonade={planning.hasLimonade ? { byMonth: planning.limonadeByMonth, targets: settings.targetMonthlyLimonade, summary: planning.limonadeSummary, onMonthLimonade: planning.setMonthLimonade, tmTargets: settings.targetMonthlyLimonadeTm, onMonthLimonadeTm: planning.setMonthLimonadeTm } : undefined} onOpenMonth={openMonth} />
+          <PlanMonthTable summaries={planning.monthSummaries} existingByMonth={planning.existingByMonth} monthTargets={settings.targetMonthlyCA} baseCaByMonth={planning.baseCaByMonth} onMonthTarget={planning.setMonthTarget} vaeByMonth={planning.vaeByMonth} vaeTargets={settings.targetMonthlyVAE} onMonthVae={planning.setMonthVae} limonade={planning.hasLimonade ? { byMonth: planning.limonadeByMonth, targets: settings.targetMonthlyLimonade, summary: planning.limonadeSummary, onMonthLimonade: planning.setMonthLimonade, tmTargets: settings.targetMonthlyLimonadeTm, onMonthLimonadeTm: planning.setMonthLimonadeTm, annualTmTarget: settings.targetAnnualLimonadeTm, onAnnualLimonadeTm: planning.setAnnualLimonadeTm } : undefined} onOpenMonth={openMonth} />
         ) : (
           <PlanDayTable
             plan={plan}

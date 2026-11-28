@@ -112,8 +112,8 @@ export function usePlanification() {
   );
   // La limonade est répartie au jour à part : elle n'entre jamais dans le plan restaurant.
   const limonadeDays = useMemo(
-    () => (hasLimonade ? planLimonadeDays(samples, holidayCalendar, targetYear, limonadeByMonth, settings.targetMonthlyLimonadeTm) : {}),
-    [hasLimonade, samples, holidayCalendar, targetYear, limonadeByMonth, settings.targetMonthlyLimonadeTm],
+    () => (hasLimonade ? planLimonadeDays(samples, holidayCalendar, targetYear, limonadeByMonth, settings.targetMonthlyLimonadeTm, settings.targetAnnualLimonadeTm) : {}),
+    [hasLimonade, samples, holidayCalendar, targetYear, limonadeByMonth, settings.targetMonthlyLimonadeTm, settings.targetAnnualLimonadeTm],
   );
   const plan = useMemo(() => {
     const restaurantPlan = applyOverrides(basePlan, overrides);
@@ -241,6 +241,10 @@ export function usePlanification() {
     });
   }, []);
 
+  const setAnnualLimonadeTm = useCallback((value: number | null) => {
+    setSettings(current => ({ ...current, targetAnnualLimonadeTm: value }));
+  }, []);
+
   const setMonthGrowth = useCallback((key: 'cvGrowthByMonth' | 'tmIncreaseEurByMonth', month: number, value: number | null) => {
     setSettings(current => {
       const next = { ...current[key] };
@@ -333,7 +337,7 @@ export function usePlanification() {
   return {
     settings, updateSettings, setMonthGrowth, setMonthTarget, annualProposal, baseCaByMonth, vaeByMonth, setMonthVae,
     savedAt: storedDraft?.savedAt ?? null, resetDraft,
-    limonadeProposal, limonadeByMonth, limonadeSummary, limonadeWithoutCovers, setMonthLimonade, setMonthLimonadeTm, hasLimonade,
+    limonadeProposal, limonadeByMonth, limonadeSummary, limonadeWithoutCovers, setMonthLimonade, setMonthLimonadeTm, setAnnualLimonadeTm, hasLimonade,
     plan, monthSummaries, overrides, editService, clearOverride,
     existingByMonth, isLoading, status,
     exportCsv, exportXlsx, confirmWrite,

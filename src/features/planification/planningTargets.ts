@@ -293,19 +293,38 @@ export function enforceLimonadeTmFloors(
   return Object.fromEntries(raised.map(({ date, ...day }) => [date, day]));
 }
 
-// TM limonade saisi par mois : les TM des jours du mois sont mis à l'échelle, le CA limonade est conservé.
+const isTmTarget = (value: number | null | undefined): value is number => typeof value === 'number' && value > 0;
+
+// TM limonade saisi : les TM des jours sont mis à l'échelle, le CA limonade est conservé. Le TM d'un mois
+// saisi est imposé à ce mois ; le TM annuel est atteint en ajustant les autres mois (repli : tous les mois).
 export function applyLimonadeTmTargets(
   daysByDate: Record<string, PlanLimonadeDay>,
   tmByMonth: Record<number, number | null>,
+  annualTm: number | null = null,
 ): Record<string, PlanLimonadeDay> {
   const entries: LimonadeDayEntry[] = Object.entries(daysByDate)
     .map(([date, day]) => ({ date, ...day }))
     .sort((a, b) => (a.date < b.date ? -1 : 1));
-  const adjusted = Array.from({ length: 12 }, (_, month) => {
+  const monthly = Array.from({ length: 12 }, (_, month) => {
     const days = entries.filter(day => Number(day.date.slice(5, 7)) - 1 === month);
     const target = tmByMonth[month];
     const tm = limonadeTmOf(days);
-    return typeof target === 'number' && target > 0 && tm > 0 ? raiseLimonadeTm(days, target / tm) : days;
-  }).flat();
+    return isTmTarget(target) && tm > 0 ? raiseLimonadeTm(days, target / tm) : days;
+  });
+  let adjusted = monthly.flat();
+  if (isTmTarget(annualTm)) {
+    const fixed = monthly.filter((_, month) => isTmTarget(tmByMonth[month])).flat();
+    const free = monthly.filter((_, month) => !isTmTarget(tmByMonth[month]));
+    const totalCa = adjusted.reduce((acc, day) => acc + day.ca, 0);
+    const freeCa = free.flat().reduce((acc, day) => acc + day.ca, 0);
+    const freeCv = totalCa / annualTm - fixed.reduce((acc, day) => acc + day.cv, 0);
+    const freeTm = limonadeTmOf(free.flat());
+    if (freeCa > 0 && freeCv > 0 && freeTm > 0) {
+      adjusted = monthly.flatMap((days, month) => (isTmTarget(tmByMonth[month]) ? days : raiseLimonadeTm(days, freeCa / freeCv / freeTm)));
+    } else {
+      const tm = limonadeTmOf(adjusted);
+      if (tm > 0) adjusted = monthly.flatMap(days => raiseLimonadeTm(days, annualTm / tm));
+    }
+  }
   return Object.fromEntries(adjusted.map(({ date, ...day }) => [date, day]));
 }

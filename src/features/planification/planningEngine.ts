@@ -55,6 +55,7 @@ export const DEFAULT_PLAN_SETTINGS = (targetYear: number): PlanSettings => ({
   targetMonthlyVAE: {},
   targetAnnualLimonade: null,
   targetMonthlyLimonade: {},
+  targetAnnualLimonadeTm: null,
   targetMonthlyLimonadeTm: {},
 });
 
@@ -500,6 +501,7 @@ export function planLimonadeDays(
   targetYear: number,
   monthlyLimo: Record<number, number>,
   monthlyTm: Record<number, number | null> = {},
+  annualTm: number | null = null,
 ): Record<string, PlanLimonadeDay> {
   const result: Record<string, PlanLimonadeDay> = {};
   const limoGroups = buildLimonadeGroups(samples, calendar);
@@ -550,8 +552,8 @@ export function planLimonadeDays(
     });
   }
   // Plancher de TM de N-1 (mensuel puis annuel), comme le restaurant : couverts réduits, CA conservé.
-  // Un TM limonade saisi pour un mois prime ensuite sur ce plancher.
-  return applyLimonadeTmTargets(enforceLimonadeTmFloors(result, limonadeTmFloors(samples, targetYear - 1)), monthlyTm);
+  // Un TM limonade saisi (année, puis mois) prime ensuite sur ce plancher.
+  return applyLimonadeTmTargets(enforceLimonadeTmFloors(result, limonadeTmFloors(samples, targetYear - 1)), monthlyTm, annualTm);
 }
 
 // Ajoute la prévision limonade à chaque jour du plan (sites avec limonade uniquement).

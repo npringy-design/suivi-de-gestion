@@ -23,6 +23,8 @@ type PlanMonthTableProps = {
     onMonthLimonade: (month: number, value: number | null) => void;
     tmTargets: Record<number, number | null>;
     onMonthLimonadeTm: (month: number, value: number | null) => void;
+    annualTmTarget: number | null;
+    onAnnualLimonadeTm: (value: number | null) => void;
   };
   onOpenMonth: (month: number) => void;
 };
@@ -169,7 +171,16 @@ export default function PlanMonthTable({
               <td className={td} colSpan={9} />
               <td className={`${td} font-black text-white`}>{formatEuroSymbol(limoTotal.ca)}</td>
               <td className={td}>{limoTotal.cv} cvts</td>
-              <td className={`${td} font-black text-white`}>{limoTotal.cv > 0 ? formatEuroSymbol(limoTotal.planned / limoTotal.cv) : '—'}</td>
+              <td className={td}>
+                <PlanNumberInput
+                  ariaLabel="TM limonade de l'année"
+                  value={limonade.annualTmTarget ?? (limoTotal.cv > 0 ? Math.round((limoTotal.planned / limoTotal.cv) * 100) / 100 : null)}
+                  step={0.1}
+                  allowEmpty
+                  highlight={typeof limonade.annualTmTarget === 'number'}
+                  onCommit={value => limonade.onAnnualLimonadeTm(value === null || value <= 0 ? null : value)}
+                />
+              </td>
               <td className={td} colSpan={3} />
             </tr>
           )}
