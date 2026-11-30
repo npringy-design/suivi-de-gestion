@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
-import type { FgForecastSettings } from '@/types/dataTypes';
+import type { FgForecastLineSettings, FgForecastSettings, FgSpreadMode } from '@/types/dataTypes';
 
-import { computeFgForecast, computeLineReferences, FG_FORECAST_LINES, spreadLine, type FgYearActuals } from './fgForecast';
+import { computeFgForecast, computeLineReferences, FG_FORECAST_LINES, hasRemainder, spreadLine, spreadRemainderByCa, topCaMonths, type FgYearActuals } from './fgForecast';
 
 const flat = (annual: number): number[] => Array.from({ length: 12 }, () => annual / 12);
 
@@ -60,22 +60,72 @@ describe('computeFgForecast', () => {
   });
 });
 
+const line = (spread: FgSpreadMode, months: number[] = [], monthAmounts?: Record<number, number>): FgForecastLineSettings => ({ pct: null, spread, months, monthAmounts });
+const total = (values: number[] | null): number => (values ?? []).reduce((t, v) => t + v, 0);
+
 describe('spreadLine', () => {
+  it('mois choisis au prorata du CA : somme = montant annuel, mois non cochés à 0', () => {
+    // CA prévi : mars 100 000, novembre 50 000, décembre 50 000 → 50 % / 25 % / 25 %.
+    const { monthly } = spreadLine(1, 12_000, line('moisCa', [2, 10, 11]), caPrevi, []);
+    expect(monthly?.[2]).toBeCloseTo(6_000);
+    expect(monthly?.[10]).toBeCloseTo(3_000);
+    expect(monthly?.[0]).toBe(0);
+    expect(total(monthly)).toBeCloseTo(12_000);
+  });
+
+  it('mois choisis au prorata du CA : aucun mois ou CA nul → message', () => {
+    expect(spreadLine(1, 12_000, line('moisCa'), caPrevi, []).issue).not.toBeNull();
+    const zeroCa = caPrevi.map((v, m) => (m === 0 ? 0 : v));
+    expect(spreadLine(1, 12_000, line('moisCa', [0]), zeroCa, []).monthly).toBeNull();
+  });
+
+  it('saisie par mois : montants saisis, reste à répartir', () => {
+    const result = spreadLine(1, 12_000, line('manuel', [], { 0: 1_000, 5: 2_000 }), caPrevi, []);
+    expect(result.monthly?.[5]).toBe(2_000);
+    expect(result.remainder).toBeCloseTo(9_000);
+    expect(hasRemainder(result.remainder)).toBe(true);
+    expect(spreadLine(1, 12_000, line('manuel'), caPrevi, []).remainder).toBe(12_000);
+  });
+
   it('mois choisis : parts égales', () => {
-    const { monthly } = spreadLine(1, 12_000, 'mois', [0, 6, 11], caPrevi, []);
+    const { monthly } = spreadLine(1, 12_000, line('mois', [0, 6, 11]), caPrevi, []);
     expect(monthly?.[0]).toBeCloseTo(4_000);
     expect(monthly?.[6]).toBeCloseTo(4_000);
     expect(monthly?.[1]).toBe(0);
   });
 
   it('mois choisis sans mois coché : message', () => {
-    expect(spreadLine(1, 12_000, 'mois', [], caPrevi, []).monthly).toBeNull();
+    expect(spreadLine(1, 12_000, line('mois', []), caPrevi, []).monthly).toBeNull();
   });
 
   it('profil N-1 : poids des mois du réalisé N-1', () => {
-    const { monthly } = spreadLine(1, 10_000, 'profilN1', [], caPrevi, n1Energie);
+    const { monthly } = spreadLine(1, 10_000, line('profilN1', []), caPrevi, n1Energie);
     expect(monthly?.[6]).toBeCloseTo(5_000);
     expect(monthly?.[0]).toBe(0);
-    expect(spreadLine(1, 10_000, 'profilN1', [], caPrevi, []).issue).not.toBeNull();
+    expect(spreadLine(1, 10_000, line('profilN1', []), caPrevi, []).issue).not.toBeNull();
+  });
+});
+
+describe('topCaMonths', () => {
+  it('N mois au CA le plus élevé, ordre du calendrier, N borné', () => {
+    const ca = [5, 9, 1, 8, 2, 7, 3, 3, 3, 3, 3, 10];
+    expect(topCaMonths(ca, 3)).toEqual([1, 3, 11]);
+    expect(topCaMonths(ca, 0)).toHaveLength(1);
+    expect(topCaMonths(ca, 20)).toHaveLength(12);
+  });
+});
+
+describe('spreadRemainderByCa', () => {
+  it('reste réparti au prorata du CA sur les mois vides, au centime, somme exacte', () => {
+    const filled = spreadRemainderByCa(10_000.01, { 0: 1_000, 1: 0 }, caPrevi);
+    expect(filled?.[0]).toBe(1_000);
+    expect(filled?.[1]).toBe(0);
+    expect(filled?.[2]).toBeCloseTo(9_000.01 * (100_000 / 900_000), 2);
+    expect(hasRemainder(10_000.01 - total(Object.values(filled ?? {})))).toBe(false);
+  });
+
+  it('aucun mois vide → null', () => {
+    const all = Object.fromEntries(caPrevi.map((_, m) => [m, 1]));
+    expect(spreadRemainderByCa(100, all, caPrevi)).toBeNull();
   });
 });

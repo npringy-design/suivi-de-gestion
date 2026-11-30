@@ -82,7 +82,7 @@ export default function PlanFgSection({ targetYear, isLoading }: PlanFgSectionPr
 
       {!isLoading && result && (
         <>
-          <PlanFgParamsTable lines={result.lines} mode={settings.mode} n2Year={fg.n2Year} n1Year={fg.n1Year} onLine={fg.updateLine} />
+          <PlanFgParamsTable lines={result.lines} mode={settings.mode} n2Year={fg.n2Year} n1Year={fg.n1Year} caByMonth={result.caByMonth} onLine={fg.updateLine} />
           <PlanFgResultGrid result={result} />
           <p className="text-[11px] font-semibold text-cyan-50/40">
             Montants en positif (signe moins à mettre dans l&apos;Excel). Réalisés {fg.n2Year} et {fg.n1Year} en année civile, EDG saisis ou importés, sinon valeurs automatiques de l&apos;EDG. CA prévisionnel = Prévisions {targetYear} écrites dans le suivi (VAE budget comprise).

@@ -1,8 +1,8 @@
 import { MONTH_NAMES_SHORT } from '@/lib/constants';
-import { formatEuro, formatPercent } from '@/lib/formatters';
+import { formatEuro, formatEuroSymbol, formatPercent } from '@/lib/formatters';
 
 import { analyseGlass, analyseLabel } from '../../analyse/components/analyseStyles';
-import type { FgForecastResult } from '../fgForecast';
+import { hasRemainder, spreadShortLabel, type FgForecastResult } from '../fgForecast';
 
 type PlanFgResultGridProps = {
   result: FgForecastResult;
@@ -33,7 +33,13 @@ export default function PlanFgResultGrid({ result }: PlanFgResultGridProps) {
               {line.monthly
                 ? line.monthly.map((value, month) => <td key={month} className={td}>{money(value)}</td>)
                 : <td colSpan={12} className={`${td} text-center text-amber-200`}>{line.issue}</td>}
-              <td className={`${td} font-black`}>{line.monthly ? money(line.monthly.reduce((t, v) => t + v, 0)) : '—'}</td>
+              <td className={`${td} font-black`}>
+                {line.monthly ? money(line.monthly.reduce((t, v) => t + v, 0)) : '—'}
+                <div className="text-[10px] font-semibold text-cyan-100/50">{spreadShortLabel(line.spread, line.months)}</div>
+                {hasRemainder(line.remainder) && (
+                  <div className="text-[10px] font-bold text-rose-300">Écart : {formatEuroSymbol(line.remainder ?? 0)}</div>
+                )}
+              </td>
             </tr>
           ))}
         </tbody>

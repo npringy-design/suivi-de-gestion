@@ -588,13 +588,15 @@ export type PlanDraft = {
 
 // Prévi frais généraux N+1 : % du CA en points (2,5 = 2,5 %).
 export type FgForecastMode = 'enveloppe' | 'individuel';
-// prorata : % × CA prévi du mois ; fixe : annuel / 12 ; mois : parts égales sur les mois cochés ; profilN1 : poids des mois du réalisé N-1.
-export type FgSpreadMode = 'prorata' | 'fixe' | 'mois' | 'profilN1';
+// prorata : % × CA prévi du mois ; fixe : annuel / 12 ; mois : parts égales sur les mois cochés ;
+// moisCa : mois cochés au prorata du CA prévi ; profilN1 : poids des mois du réalisé N-1 ; manuel : montant saisi par mois.
+export type FgSpreadMode = 'prorata' | 'fixe' | 'mois' | 'moisCa' | 'profilN1' | 'manuel';
 
 export type FgForecastLineSettings = {
   pct: number | null; // mode Individuel uniquement
   spread: FgSpreadMode;
-  months: number[]; // mode de répartition « mois »
+  months: number[]; // modes « mois » et « moisCa »
+  monthAmounts?: Record<number, number>; // mode « manuel » : mois absent = non saisi
 };
 
 export type FgForecastSettings = {
