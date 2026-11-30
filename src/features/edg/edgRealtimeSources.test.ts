@@ -50,14 +50,25 @@ describe('edgRealtimeSources', () => {
   it('reporte les catégories Frais Généraux sur les lignes EDG rattachées (rattachement par défaut)', () => {
     const md: Record<string, string> = {
       'fg-total-0-0': '150,00 €', // Entretien et réparation → entretien_locaux
-      'fg-total-0-1': '80,00 €', // Ecolab → nettoyage_locaux
-      'fg-total-1-1': '20,00 €', // HACCP → honoraires_divers
-      'fg-total-3-2': '30,00 €', // Divers → honoraires_divers
+      'fg-total-0-1': '80,00 €', // Ecolab → produits_entretien
+      'fg-total-1-1': '20,00 €', // HACCP → produits_entretien
+      'fg-total-2-1': '45,00 €', // Matériel de bureau → fournitures_bureau
+      'fg-total-3-2': '30,00 €', // Divers → ptt
     };
     const auto = getAutoRealiseValues(md, MONTH, YEAR);
     expect(auto.entretien_locaux).toBe(-150);
-    expect(auto.nettoyage_locaux).toBe(-80);
-    expect(auto.honoraires_divers).toBe(-50);
+    expect(auto.produits_entretien).toBe(-100);
+    expect(auto.fournitures_bureau).toBe(-45);
+    expect(auto.ptt).toBe(-30);
+    expect(auto.nettoyage_locaux).toBeUndefined();
+    expect(auto.honoraires_divers).toBeUndefined();
+  });
+
+  it('Divers (rattachement par défaut) s\'ajoute au frais fixe du site sur PTT', () => {
+    const indices = getDashboardRowIndices(MONTH, YEAR);
+    const md: Record<string, string> = { [`${indices[1]}-21`]: '5000', 'fg-total-3-2': '30,00 €' };
+    const auto = getAutoRealiseValues(md, MONTH, YEAR, { fixedMonthlyCosts: [{ id: 'a', label: 'Box', montant: 300, edgKey: 'ptt' }] });
+    expect(auto.ptt).toBe(-330);
   });
 
   it('suit le rattachement du site, catégorie vide = non reportée', () => {

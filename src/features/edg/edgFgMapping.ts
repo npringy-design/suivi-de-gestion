@@ -23,6 +23,8 @@ export const EDG_FG_TARGET_ROWS: { key: string; label: string }[] = [
   { key: 'prestation_anim', label: 'Prestation animation + décoration' },
   { key: 'pub_locale', label: 'Publicité locale + Com Agence + Annonces' },
   { key: 'comm_encaissement', label: 'Comm. / encaissement' },
+  { key: 'produits_entretien', label: "Produits d'entretien et linge à jeter" },
+  { key: 'fournitures_bureau', label: "Fournitures d'exploitation et de bureau" },
   { key: 'materiel_outillage', label: 'Matériel et outillage' },
   { key: 'blanchissage', label: 'Blanchissage-Entretien matériel' },
   { key: 'vetement_pro', label: 'Vêtement professionnel' },
@@ -45,14 +47,14 @@ export const DEFAULT_EDG_FG_MAPPING: Record<string, string> = {
   '1-0': 'materiel_outillage',
   '2-0': 'vetement_pro',
   '3-0': 'prestation_anim',
-  '0-1': 'nettoyage_locaux',
-  '1-1': 'honoraires_divers',
-  '2-1': 'materiel_outillage',
+  '0-1': 'produits_entretien',
+  '1-1': 'produits_entretien',
+  '2-1': 'fournitures_bureau',
   '3-1': 'transport',
   '0-2': 'pub_locale',
   '1-2': 'honoraires_divers',
   '2-2': 'energie',
-  '3-2': 'honoraires_divers',
+  '3-2': 'ptt',
 };
 
 export const DEFAULT_FIXED_COST_EDG_KEY = 'contrats_maintenance';
