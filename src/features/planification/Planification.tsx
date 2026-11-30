@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { ArrowLeft, Download, PenLine, RotateCcw } from 'lucide-react';
 
 import PlanDayTable from './components/PlanDayTable';
+import PlanFgSection from './components/PlanFgSection';
 import PlanMonthTable from './components/PlanMonthTable';
 import PlanSettingsPanel from './components/PlanSettingsPanel';
 import PlanWriteModal from './components/PlanWriteModal';
@@ -11,7 +12,7 @@ type PlanificationProps = {
   onBack: () => void;
 };
 
-type View = 'mois' | 'jour';
+type View = 'mois' | 'jour' | 'fg';
 
 export default function Planification({ onBack }: PlanificationProps) {
   const planning = usePlanification();
@@ -105,7 +106,7 @@ export default function Planification({ onBack }: PlanificationProps) {
         {isLoading && <div className="text-xs font-semibold text-cyan-50/60">Chargement des données {planning.baseYears.join(', ')} et {settings.targetYear}…</div>}
 
         <div className="flex gap-1">
-          {([['mois', 'Vue mensuelle'], ['jour', 'Vue jour par jour']] as const).map(([value, label]) => (
+          {([['mois', 'Vue mensuelle'], ['jour', 'Vue jour par jour'], ['fg', 'Prévi FG']] as const).map(([value, label]) => (
             <button
               key={value}
               type="button"
@@ -117,9 +118,11 @@ export default function Planification({ onBack }: PlanificationProps) {
           ))}
         </div>
 
-        {view === 'mois' ? (
+        {view === 'fg' && <PlanFgSection targetYear={settings.targetYear} isLoading={isLoading} />}
+        {view === 'mois' && (
           <PlanMonthTable summaries={planning.monthSummaries} existingByMonth={planning.existingByMonth} monthTargets={settings.targetMonthlyCA} baseCaByMonth={planning.baseCaByMonth} onMonthTarget={planning.setMonthTarget} vaeByMonth={planning.vaeByMonth} vaeTargets={settings.targetMonthlyVAE} onMonthVae={planning.setMonthVae} limonade={planning.hasLimonade ? { byMonth: planning.limonadeByMonth, targets: settings.targetMonthlyLimonade, summary: planning.limonadeSummary, onMonthLimonade: planning.setMonthLimonade, tmTargets: settings.targetMonthlyLimonadeTm, onMonthLimonadeTm: planning.setMonthLimonadeTm, annualTmTarget: settings.targetAnnualLimonadeTm, onAnnualLimonadeTm: planning.setAnnualLimonadeTm } : undefined} onOpenMonth={openMonth} />
-        ) : (
+        )}
+        {view === 'jour' && (
           <PlanDayTable
             plan={plan}
             month={dayMonth}
@@ -132,9 +135,9 @@ export default function Planification({ onBack }: PlanificationProps) {
           />
         )}
 
-        <p className="text-[11px] font-semibold text-cyan-50/40">
+        {view !== 'fg' && <p className="text-[11px] font-semibold text-cyan-50/40">
           Confiance : rouge = moins de 3 échantillons ou repli sur le jour de semaine seul ; orange = moins de 8 échantillons. Les valeurs modifiées à la main sont surlignées et conservées jusqu&apos;au changement d&apos;année cible.
-        </p>
+        </p>}
       </div>
 
       {confirming && (

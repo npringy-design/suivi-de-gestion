@@ -131,7 +131,7 @@ type DataContextType = {
   edgChargesConfig: EdgChargesConfig;
   updateEdgChargesConfig: (key: string, config: EdgChargeConfig) => void;
   companySettings: CompanySettings;
-  updateCompanySettings: (settings: CompanySettings) => void;
+  updateCompanySettings: (settings: CompanySettings | ((prev: CompanySettings) => CompanySettings)) => void;
   payrollCosts: PayrollCostsData;
   updatePayrollCosts: (updater: (prev: PayrollCostsData) => PayrollCostsData) => void;
   customEvents: CustomEvent[];
@@ -1081,7 +1081,7 @@ export const DataProvider = ({ children }: { children: ReactNode }) => {
     setEdgChargesConfig(prev => ({ ...prev, [key]: config }));
   }, []);
 
-  const updateCompanySettings = useCallback((settings: CompanySettings) => {
+  const updateCompanySettings = useCallback((settings: CompanySettings | ((prev: CompanySettings) => CompanySettings)) => {
     dirtySegmentsRef.current.companySettings = true;
     setCompanySettings(settings);
   }, []);

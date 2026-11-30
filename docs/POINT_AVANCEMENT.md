@@ -5,6 +5,10 @@ Les détails fonctionnels sont dans les fichiers `docs/` dédiés.
 
 ---
 
+## 30/11/2026 (Planification : prévi frais généraux N+1)
+
+- Planification, onglet « Prévi FG » : prévi des 8 lignes FG de l'EDG (animation, publicité, produits d'entretien, fournitures, matériel, vêtement pro, entretien locaux, énergie) pour l'année cible, en année civile. Calculs purs dans `fgForecast.ts` : % du CA N-2 et N-1 par ligne, poids = moyenne des deux % / somme des moyennes ; mode Enveloppe (% FG total × poids, montant total affiché) ou Individuel (% saisi par ligne) ; montant annuel = % × CA prévi annuel ; répartition par ligne prorata du CA (défaut), fixe 1/12, mois cochés ou profil du réalisé N-1 ; montants positifs. Réalisé = `edgMensuelRealise` sinon valeur auto de l'EDG (`getAutoRealiseValues`), CA réalisé = `getCaRealiseMonth` ; CA prévi = Prévisions écrites de l'année cible (`getCaBudgetMonth`, VAE budget comprise). Message au lieu du calcul si CA réalisé ou EDG d'une année de référence absent, ou CA prévi d'un mois absent. Brouillon dans `companySettings.fgForecastDrafts[année]` (`usePreviFg`, auto 800 ms) ; `updateCompanySettings` accepte un updater fonctionnel pour ne pas écraser le brouillon de planification. Pas d'export. 7 tests. tsc OK, build OK. Non vérifié : écran (connexion Supabase non configurée en local).
+
 ## 28/11/2026 (Planification : TM limonade modifiable)
 
 - Planification budgétaire (Au Bureau) : TM limonade modifiable par mois dans le tableau mensuel (`targetMonthlyLimonadeTm`, sauvegardé dans le brouillon) ; le CA limonade du mois est conservé, les couverts limonade sont recalculés (`applyLimonadeTmTargets`, appliqué après le plancher de TM N-1, la saisie prime). Champ vidé = TM calculé. tsc OK, build OK.

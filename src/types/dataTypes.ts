@@ -424,6 +424,8 @@ export type CompanySettings = {
   schoolZone?: SchoolZone;
   // Brouillon de la page Planification, par année cible (clé = année en texte).
   planDrafts?: Record<string, PlanDraft>;
+  // Brouillon de la prévi frais généraux (Planification, onglet Prévi FG), par année cible.
+  fgForecastDrafts?: Record<string, FgForecastDraft>;
   caisseSystemes?: CaisseSysteme[];
 };
 
@@ -581,6 +583,28 @@ export type PlanSettings = {
 export type PlanDraft = {
   settings: PlanSettings;
   overrides: Record<string, PlanManualOverride>;
+  savedAt: string;
+};
+
+// Prévi frais généraux N+1 : % du CA en points (2,5 = 2,5 %).
+export type FgForecastMode = 'enveloppe' | 'individuel';
+// prorata : % × CA prévi du mois ; fixe : annuel / 12 ; mois : parts égales sur les mois cochés ; profilN1 : poids des mois du réalisé N-1.
+export type FgSpreadMode = 'prorata' | 'fixe' | 'mois' | 'profilN1';
+
+export type FgForecastLineSettings = {
+  pct: number | null; // mode Individuel uniquement
+  spread: FgSpreadMode;
+  months: number[]; // mode de répartition « mois »
+};
+
+export type FgForecastSettings = {
+  mode: FgForecastMode;
+  totalPct: number | null; // mode Enveloppe
+  lines: Record<string, FgForecastLineSettings>;
+};
+
+export type FgForecastDraft = {
+  settings: FgForecastSettings;
   savedAt: string;
 };
 
